@@ -17,7 +17,7 @@ def index():
 @socketio.on('connect')
 def handle_connect():
     username = f'User_{random.randint(1000,9999)}'
-    gender = random.choice(["girl","boy"," "])
+    gender = random.choice(["girl","boy"])
     avatar_url = f'https://avatar.iran.liara.run/public/{gender}?username={username}'
     users[request.sid] = {'username': username, 'avatar': avatar_url}
     emit('user_connected',{"username":username,"avatar":avatar_url}, broadcast=True)
@@ -33,14 +33,17 @@ def handle_disconnect():
 def handle_send_message(data):
     user = users.get(request.sid)
     if user:
-        emit('New_message', {"username": user['username'], "message": data['message']}, broadcast=True)
+        emit('new_message', {"username": user['username'], "avatar": user['avatar'], "message": data['message']}, broadcast=True)
 
 @socketio.on('update_username')
 def handle_update_username(data):
-    old_username= users[request.sid]["username"]
-    new_username=data["username"]
-    users[request.sid]["username"]=new_username
-    emit("username_updated",{"old_username":old_username,"new_username":new_username},broadcast=True)
+    old_username = users[request.sid]["username"]
+    new_username = data["username"]
+    gender = random.choice(["girl", "boy"])
+    avatar_url = f'https://avatar.iran.liara.run/public/{gender}?username={new_username}'
+    users[request.sid]["username"] = new_username
+    users[request.sid]["avatar"] = avatar_url
+    emit("username_updated", {"old_username": old_username, "new_username": new_username, "avatar": avatar_url}, broadcast=True)
 
 if __name__ == '__main__':
     socketio.run(app,debug=True)
